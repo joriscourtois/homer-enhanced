@@ -1,5 +1,5 @@
 # build stage
-FROM --platform=$BUILDPLATFORM node:22-alpine3.21 AS build-stage
+FROM node:22-alpine3.21 AS build-stage
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -37,8 +37,13 @@ ENV GID=1000 \
     INIT_ASSETS=1 \
     IPV6_DISABLE=0
 
-RUN addgroup -S lighttpd -g ${GID} && adduser -D -S -u ${UID} lighttpd lighttpd && \
-    apk add -U --no-cache tzdata lighttpd
+RUN set -eux; \
+    addgroup -S lighttpd -g ${GID}; \
+    adduser -D -S -u ${UID} lighttpd lighttpd; \
+    echo "https://dl-cdn.alpinelinux.org/alpine/v3.21/main" > /etc/apk/repositories; \
+    echo "https://dl-cdn.alpinelinux.org/alpine/v3.21/community" >> /etc/apk/repositories; \
+    for i in 1 2 3 4 5; do apk update && break || (echo "apk update retry $i" && sleep 2); done; \
+    apk add --no-cache tzdata lighttpd
 
 WORKDIR /www
 

@@ -199,6 +199,13 @@ export default {
         }
         this.createStylesheet(stylesheet);
       }
+      if (this.config.javascript) {
+        let scripts = this.config.javascript;
+        if (!Array.isArray(this.config.javascript)) {
+          scripts = [this.config.javascript];
+        }
+        this.createJavascripts(scripts);
+      }
     },
     getConfig: function (path = "assets/config.yml") {
       return fetch(path).then((response) => {
@@ -282,6 +289,28 @@ export default {
       let style = document.createElement("style");
       style.appendChild(document.createTextNode(css));
       document.head.appendChild(style);
+    },
+    createJavascripts(files) {
+      if (!files || !files.length) return;
+
+      for (let file of files) {
+        if (!file) continue;
+
+        // normaliser : "assets/x.js" => "/assets/x.js"
+        const src = file.startsWith("/") ? file : `/${file}`;
+
+        // éviter doublons
+        const exists = document.querySelector(`script[data-homer-custom="true"][src="${src}"]`);
+        if (exists) continue;
+
+        const s = document.createElement("script");
+        s.src = src;
+        s.defer = true;
+        s.async = false; // respecte l'ordre YAML
+        s.dataset.homerCustom = "true";
+
+        document.body.appendChild(s);
+      }
     },
   },
 };
