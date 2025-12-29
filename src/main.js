@@ -2,8 +2,12 @@ import "./assets/app.scss";
 import { createApp, h } from "vue";
 import App from "./App.vue";
 
-const app = createApp(App);
 import Generic from "./components/services/Generic.vue";
+import { installToastApi } from "./utils/toast.js";
+
+installToastApi();
+
+const app = createApp(App);
 
 app
   .component("Generic", Generic)
